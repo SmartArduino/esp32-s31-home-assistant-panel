@@ -1,0 +1,43 @@
+menu "S31 Home Panel"
+
+    comment "Optional: settings baked into the firmware (the setup web page is easier)"
+
+    config PANEL_WIFI_SSID
+        string "Wi-Fi network name (SSID)"
+        default ""
+
+    config PANEL_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config PANEL_HA_URL
+        string "Home Assistant address"
+        default ""
+        help
+            For example http://homeassistant.local:8123 or https://my-home.example.com.
+            http(s):// and ws(s):// both work; without a port 8123 (http) / 443 (https) is used.
+
+    config PANEL_HA_TOKEN
+        string "Home Assistant long-lived access token"
+        default ""
+        help
+            Home Assistant > your profile > Security > Long-lived access tokens > Create token.
+            Anyone who can read the firmware image can read this token: prefer the setup page.
+
+    config PANEL_TZ_MINUTES
+        int "Time zone offset from UTC in minutes (480 = UTC+8)"
+        range -720 840
+        default 0
+        help
+            The setup page fills this in from your phone's time zone.
+
+    config PANEL_BACKLIGHT_PERCENT
+        int "Default backlight brightness (percent)"
+        range 10 100
+        default 80
+
+    config PANEL_LANGUAGE_CHINESE
+        bool "Chinese user interface (中文界面)"
+        default n
+
+endmenu

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S31 Home Panel</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#2a303b;--text:#eef1f5;--muted:#8a93a3;--accent:#4f8cff;--ok:#3dd68c;--bad:#ff5c5c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:520px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:24px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0e13;color:var(--text);font:inherit}
+textarea{min-height:96px;font:13px/1.4 ui-monospace,Consolas,monospace}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{appearance:none;border:0;border-radius:12px;padding:14px 18px;font:600 16px system-ui,sans-serif;cursor:pointer}
+.primary{width:100%;background:var(--accent);color:#fff;margin-top:8px}.ghost{background:#222936;color:var(--text);flex:0 0 auto}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}.hint ol{margin:6px 0 0;padding-left:20px}
+.check{display:flex;gap:10px;align-items:center;margin-top:4px}.check input{width:auto}
+#msg{margin-top:14px;font-weight:600}#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.lang{float:right;background:none;color:var(--muted);padding:4px 8px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<button class="lang" id="lang" type="button">中文</button>
+<h1 data-i="title">Set up your Home Panel</h1>
+<p class="sub" data-i="sub">Connect the panel to your Wi-Fi and Home Assistant.</p>
+
+<form id="f">
+<div class="card">
+  <h2>Wi-Fi</h2>
+  <label for="ssid" data-i="net">Network</label>
+  <div class="row"><select id="nets"><option value="" data-i="pick">Choose a network...</option></select>
+  <button class="ghost" id="scan" type="button" data-i="scan">Scan</button></div>
+  <input id="ssid" placeholder="SSID" autocomplete="off" style="margin-top:8px">
+  <label for="pass" data-i="pass">Password</label>
+  <input id="pass" type="password" autocomplete="off">
+  <div class="hint" id="passhint" data-i="keep" hidden>Leave empty to keep the saved password.</div>
+</div>
+
+<div class="card">
+  <h2>Home Assistant</h2>
+  <label for="url" data-i="url">Address</label>
+  <input id="url" placeholder="http://homeassistant.local:8123" autocomplete="off" inputmode="url">
+  <label for="token" data-i="token">Long-lived access token</label>
+  <textarea id="token" autocomplete="off" spellcheck="false"></textarea>
+  <div class="hint" id="tokhint" data-i="keep2" hidden>Leave empty to keep the saved token.</div>
+  <div class="hint" data-i="how">In Home Assistant: <ol><li>Click your name (bottom left) &gt; Security</li><li>Long-lived access tokens &gt; Create token</li><li>Name it "Home Panel" and paste it here</li></ol></div>
+  <label class="check"><input type="checkbox" id="demo"> <span data-i="demo">Just show the demo home for now</span></label>
+</div>
+
+<div class="card">
+  <h2 data-i="panel">Panel</h2>
+  <label for="plang" data-i="plang">Screen language</label>
+  <select id="plang"><option value="en">English</option><option value="zh">中文</option></select>
+</div>
+
+<div class="card" id="codecard" hidden>
+  <h2 data-i="codeh">Panel code</h2>
+  <label for="code" data-i="code">Enter the 4-digit code shown on the panel's settings screen</label>
+  <input id="code" inputmode="numeric" maxlength="4" autocomplete="off">
+</div>
+
+<p class="hint" id="tz"></p>
+<button class="primary" type="submit" data-i="save">Save and restart</button>
+<div id="msg"></div>
+</form>
+</main>
+<script>
+const T={zh:{title:"设置智能家居面板",sub:"把面板连上 Wi-Fi 和 Home Assistant。",net:"网络",pick:"选择网络...",scan:"扫描",pass:"密码",keep:"留空则保留已保存的密码。",url:"地址",token:"长期访问令牌",keep2:"留空则保留已保存的令牌。",how:"在 Home Assistant 中：<ol><li>点击左下角你的名字 &gt; 安全</li><li>长期访问令牌 &gt; 创建令牌</li><li>命名为“Home Panel”，复制粘贴到这里</li></ol>",demo:"先只看演示家庭",codeh:"面板验证码",code:"输入面板设置页上显示的 4 位验证码",save:"保存并重启",panel:"面板",plang:"屏幕语言",saved:"已保存，面板正在重启…",tz:"时区："}};
+let lang=(navigator.language||"").startsWith("zh")?"zh":"en";const EN={};
+document.querySelectorAll("[data-i]").forEach(e=>EN[e.dataset.i]=e.innerHTML);
+const t=k=>lang==="zh"&&T.zh[k]?T.zh[k]:({saved:"Saved! The panel is restarting...",tz:"Time zone: "}[k]||EN[k]);
+function apply(){document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=t(e.dataset.i));$("lang").textContent=lang==="zh"?"English":"中文";showTz()}
+const $=id=>document.getElementById(id);
+const tz=-new Date().getTimezoneOffset();
+function showTz(){const h=Math.trunc(Math.abs(tz)/60),m=Math.abs(tz)%60;$("tz").textContent=t("tz")+"UTC"+(tz<0?"-":"+")+h+(m?":"+String(m).padStart(2,"0"):"")}
+$("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";apply()};
+async function scan(){$("scan").disabled=true;try{const r=await(await fetch("/api/scan")).json();const s=$("nets");s.length=1;
+r.sort((a,b)=>b.rssi-a.rssi).forEach(n=>{const o=document.createElement("option");o.value=n.ssid;o.textContent=n.ssid+(n.secure?" \u{1F512}":"")+"  "+n.rssi+" dBm";s.appendChild(o)})}catch(e){}$("scan").disabled=false}
+$("scan").onclick=scan;$("nets").onchange=e=>{if(e.target.value)$("ssid").value=e.target.value};
+fetch("/api/info").then(r=>r.json()).then(i=>{$("ssid").value=i.ssid||"";$("plang").value=i.mode==="setup"?lang:(i.lang||"en");$("url").value=i.url||"";$("demo").checked=!!i.demo;
+if(i.ssid)$("passhint").hidden=false;if(i.has_token)$("tokhint").hidden=false;$("codecard").hidden=!i.need_code;if(i.mode==="setup")scan()});
+$("f").onsubmit=async e=>{e.preventDefault();const m=$("msg");m.className="";m.textContent="...";
+const body={ssid:$("ssid").value.trim(),pass:$("pass").value,url:$("url").value.trim(),token:$("token").value.trim(),tz,demo:$("demo").checked,lang:$("plang").value,code:$("code").value.trim()};
+try{const r=await(await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
+if(r.ok){m.className="ok";m.textContent=t("saved")}else{m.className="bad";m.textContent=r.error||"Error"}}catch(err){m.className="bad";m.textContent=String(err)}};
+apply();
+</script>
+</body>
+</html>
